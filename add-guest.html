@@ -8,12 +8,15 @@
 </head>
 <body>
   <div class="page">
-    <h1>Add Guest</h1>
-    <p class="muted">Record a guest and their gift amount</p>
+    <div class="page-head">
+      <h1>Add Guest</h1>
+      <p class="muted">Record a guest and their gift amount, in Dollars or Riel</p>
+    </div>
 
     <div class="card">
-      <form id="guestForm">
+      <form id="guestForm" novalidate>
         <input type="hidden" id="editId" value="" />
+        <input type="hidden" id="currency" value="USD" />
         <div class="flex wrap gap" style="align-items:flex-start;">
           <div style="flex:2; min-width:200px;">
             <label for="name">Name <span class="muted">(required)</span></label>
@@ -26,9 +29,19 @@
               <option value="Female">Female</option>
             </select>
           </div>
-          <div style="flex:1; min-width:140px;">
+          <div style="flex:1; min-width:180px;">
             <label for="amount">Amount <span class="muted">(required)</span></label>
-            <input type="number" id="amount" min="0.01" step="0.01" required />
+            <div class="amount-field">
+              <input 
+                type="text" 
+                id="amount" 
+                inputmode="decimal" 
+                autocomplete="off"
+                placeholder="0.00"
+                required 
+              />
+              <div class="currency-select" id="currencySelect"></div>
+            </div>
           </div>
         </div>
         <div class="error-text" id="formError"></div>
@@ -50,13 +63,15 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Name</th><th>Gender</th><th>Amount</th><th>Date</th><th class="no-print">Actions</th></tr></thead>
+          <thead><tr><th>Name</th><th>Gender</th><th class="num">Amount</th><th>Date</th><th class="no-print">Actions</th></tr></thead>
           <tbody id="guestBody"><tr><td colspan="5" class="muted center">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
   </div>
 
+  <script src="js/icons.js"></script>
+  <script src="js/currency.js"></script>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>

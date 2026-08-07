@@ -8,20 +8,23 @@
 </head>
 <body>
   <div class="page">
-    <h1 style="margin-bottom:4px;">Dashboard</h1>
-    <p class="muted" id="eventSub">Real-time overview of your guest list</p>
+    <div class="page-head">
+      <h1>Dashboard</h1>
+      <p class="muted" id="eventSub">Real-time overview of your guest list</p>
+    </div>
 
     <div class="grid-stats" id="statsGrid">
       <div class="stat-card"><div class="stat-label">Total Guests</div><div class="stat-value" id="statGuests">—</div></div>
       <div class="stat-card"><div class="stat-label">Male</div><div class="stat-value" id="statMale">—</div></div>
       <div class="stat-card"><div class="stat-label">Female</div><div class="stat-value" id="statFemale">—</div></div>
-      <div class="stat-card"><div class="stat-label">Total Money</div><div class="stat-value" id="statMoney">—</div></div>
+      <div class="stat-card accent-green"><div class="stat-label">Total (USD)</div><div class="stat-value" id="statMoneyUsd">—</div></div>
+      <div class="stat-card accent-green hidden" id="statMoneyKhrCard"><div class="stat-label">Total (Riel)</div><div class="stat-value" id="statMoneyKhr">—</div></div>
     </div>
 
     <div class="card">
       <h2>Gender Breakdown</h2>
-      <div id="chartWrap" style="max-width:320px; margin:20px auto;">
-        <canvas id="genderChart" width="320" height="320"></canvas>
+      <div id="chartWrap" style="max-width:300px; margin:20px auto;">
+        <canvas id="genderChart" width="300" height="300"></canvas>
       </div>
       <p class="muted center" id="noDataMsg" style="display:none;">No guests added yet. Add your first guest to see the chart.</p>
     </div>
@@ -33,17 +36,19 @@
     <div class="card">
       <div class="flex between">
         <h2>Recent Guests</h2>
-        <a href="add-guest.html" class="btn small">+ Add Guest</a>
+        <a href="add-guest.html" class="btn small" id="addGuestLink"></a>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Name</th><th>Gender</th><th>Amount</th><th>Date</th></tr></thead>
+          <thead><tr><th>Name</th><th>Gender</th><th class="num">Amount</th><th>Date</th></tr></thead>
           <tbody id="recentBody"><tr><td colspan="4" class="muted center">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
   </div>
 
+  <script src="js/icons.js"></script>
+  <script src="js/currency.js"></script>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>

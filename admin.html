@@ -8,10 +8,16 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">💍 Admin Panel<small>Wedding Guest &amp; Gift Manager</small></div>
+    <div class="brand-mark">
+      <span class="brand-icon" id="brandIconWrap"></span>
+      <span class="brand-text">
+        <span>Admin Panel</span>
+        <small>Wedding Guest &amp; Gift Manager</small>
+      </span>
+    </div>
     <div class="flex gap">
-      <button class="icon-btn" id="themeToggle">🌙</button>
-      <button class="icon-btn" id="logoutBtn">↩ Logout</button>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode"></button>
+      <button class="icon-btn" id="logoutBtn" aria-label="Log out"></button>
     </div>
   </div>
 
@@ -71,21 +77,30 @@
     </div>
   </div>
 
+  <script src="js/icons.js"></script>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script>
     Auth.requireRole("admin");
+
+    document.getElementById("brandIconWrap").innerHTML = Icons.rings(20);
+    document.getElementById("logoutBtn").innerHTML = Icons.logout();
     document.getElementById("logoutBtn").addEventListener("click", Auth.logout);
+
+    function currentTheme() { return localStorage.getItem("wgms_theme") || "light"; }
+    function paintThemeIcon() {
+      document.getElementById("themeToggle").innerHTML = Icons[currentTheme() === "dark" ? "sun" : "moon"]();
+    }
     document.getElementById("themeToggle").addEventListener("click", () => {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       if (isDark) { document.documentElement.removeAttribute("data-theme"); localStorage.setItem("wgms_theme","light"); }
       else { document.documentElement.setAttribute("data-theme","dark"); localStorage.setItem("wgms_theme","dark"); }
+      paintThemeIcon();
     });
     (function applyTheme(){
-      if ((localStorage.getItem("wgms_theme")||"light") === "dark") {
-        document.documentElement.setAttribute("data-theme","dark");
-      }
+      if (currentTheme() === "dark") document.documentElement.setAttribute("data-theme","dark");
+      paintThemeIcon();
     })();
 
     function escapeHtml(str) {
@@ -106,10 +121,10 @@
         body.innerHTML = users
           .map(
             (u) => `<tr>
-              <td>${escapeHtml(u.username)}</td>
-              <td>${escapeHtml(u.eventName)}</td>
-              <td><code>${escapeHtml(u.sheetId)}</code></td>
-              <td>${escapeHtml(u.createdDate || "")}</td>
+              <td data-label="Username">${escapeHtml(u.username)}</td>
+              <td data-label="Event Name">${escapeHtml(u.eventName)}</td>
+              <td data-label="Sheet ID"><code>${escapeHtml(u.sheetId)}</code></td>
+              <td data-label="Created">${escapeHtml(u.createdDate || "")}</td>
             </tr>`
           )
           .join("");
