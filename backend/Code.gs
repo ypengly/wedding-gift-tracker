@@ -2,32 +2,6 @@
  * ===========================================================
  * Wedding Guest & Gift Management System — Apps Script Backend
  * ===========================================================
- *
- * This single script serves as the API for the whole app.
- *
- * ONE-TIME SETUP
- * 1. Create a Google Sheet to act as the "master" database for
- *    admin/client accounts. Add a tab named exactly "Users"
- *    with header row: Username | Password | EventName | SheetId | CreatedDate
- * 2. In this Apps Script project, open Project Settings > Script
- *    Properties and add:
- *      MASTER_SHEET_ID    = the ID of the sheet from step 1
- *      API_KEY            = any long random string you choose
- *      ADMIN_USERNAME     = the admin login username
- *      ADMIN_PASSWORD     = the admin login password
- * 3. Deploy > New deployment > type "Web app".
- *      Execute as: Me
- *      Who has access: Anyone
- *    Copy the Web App URL into frontend/js/config.js (API_URL),
- *    and copy your API_KEY into config.js (API_KEY) too.
- *
- * PER-CLIENT GUEST SHEETS
- * Each client's own Google Sheet (the one whose ID they give the
- * admin) needs a tab named exactly "Guests" with header row:
- *   Name | Gender | Amount | Date | Id
- * The script creates this tab automatically the first time a
- * guest is added if it does not already exist.
- * ===========================================================
  */
 
 const GUEST_SHEET_NAME = "Guests";
@@ -175,12 +149,13 @@ function getGuestSheet(sheetId) {
   let sheet = ss.getSheetByName(GUEST_SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(GUEST_SHEET_NAME);
-    sheet.appendRow(["Name", "Gender", "Amount", "Date", "Id"]);
+    // IMPORTANT: Create with Currency column
+    sheet.appendRow(["Name", "Gender", "Amount", "Currency", "Date", "Id"]);
   }
   return sheet;
 }
 
-const GUEST_CACHE_SECONDS = 45; // short TTL keeps data effectively real-time
+const GUEST_CACHE_SECONDS = 45;
 
 function guestCacheKey(sheetId) {
   return "guests_" + sheetId;
@@ -199,62 +174,179 @@ function getGuests(sheetId) {
   const sheet = getGuestSheet(sheetId);
   const rows = sheet.getDataRange().getValues();
   const guests = [];
-  for (let i = 1; i < rows.length; i++) {
-    const [name, gender, amount, date, id] = rows[i];
-    if (!name) continue;
-    guests.push({ name, gender, amount, date, id: String(id) });
+
+  // Get header to determine column positions
+  const header = rows[0] || [];
+  const nameIdx = header.indexOf("Name");
+  const genderIdx = header.indexOf("Gender");
+  const amountIdx = header.indexOf("Amount");
+  const currencyIdx = header.indexOf("Currency");
+  const dateIdx = header.indexOf("Date");
+  const idIdx = header.indexOf("Id");
+
+  // If Currency column doesn't exist, add it
+  if (currencyIdx === -1) {
+    // Add Currency column after Amount
+    const insertPos = amountIdx + 1;
+    sheet.insertColumnAfter(insertPos);
+    sheet.getRange(1, insertPos + 1).setValue("Currency");
+    // Refresh header
+    const newHeader = sheet
+      .getRange(1, 1, 1, sheet.getLastColumn())
+      .getValues()[0];
+    const newCurrencyIdx = newHeader.indexOf("Currency");
+    // We'll handle this in the next request, for now just return existing data with default currency
   }
 
-  // Cache is small (well under the 100KB per-key limit for normal guest
-  // lists); if a wedding sheet gets huge, this simply falls back to a
-  // direct sheet read, so it always stays correct either way.
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    if (!row[0]) continue;
+
+    // Get values using header indices
+    const name = nameIdx !== -1 ? String(row[nameIdx] || "").trim() : "";
+    const gender = genderIdx !== -1 ? String(row[genderIdx] || "Male") : "Male";
+    const amount = amountIdx !== -1 ? parseFloat(row[amountIdx]) || 0 : 0;
+    let currency = "USD";
+    let date = "";
+    let id = "";
+
+    // If Currency column exists, use it
+    if (currencyIdx !== -1 && row[currencyIdx]) {
+      currency = String(row[currencyIdx]).toUpperCase();
+    }
+
+    if (dateIdx !== -1) {
+      date = String(row[dateIdx] || new Date().toLocaleDateString());
+    }
+
+    if (idIdx !== -1) {
+      id = String(row[idIdx] || "");
+    }
+
+    guests.push({
+      name,
+      gender,
+      amount,
+      currency,
+      date,
+      id: id || Utilities.getUuid(),
+    });
+  }
+
   try {
     cache.put(key, JSON.stringify(guests), GUEST_CACHE_SECONDS);
   } catch (e) {
-    // Cache put can fail if the payload is too large — safe to ignore.
+    // Cache put can fail if payload is too large
   }
 
   return guests;
 }
 
-function validateGuestInput(name, gender, amount) {
+function validateGuestInput(name, gender, amount, currency) {
   if (!name || !String(name).trim()) throw new Error("Guest name is required.");
   if (gender !== "Male" && gender !== "Female")
     throw new Error("Gender must be Male or Female.");
   const amt = Number(amount);
   if (isNaN(amt) || amt <= 0)
     throw new Error("Amount must be a number greater than 0.");
-  return amt;
+
+  // Validate currency
+  const validCurrencies = ["USD", "KHR"];
+  const currencyCode = String(currency || "USD").toUpperCase();
+  if (!validCurrencies.includes(currencyCode)) {
+    throw new Error("Currency must be USD or KHR.");
+  }
+
+  // Validate KHR amounts are whole numbers
+  if (currencyCode === "KHR" && !Number.isInteger(amt)) {
+    throw new Error("Riel amounts must be whole numbers.");
+  }
+
+  return { amt, currency: currencyCode };
 }
 
 function addGuest(body) {
-  const { sheetId, name, gender, amount } = body;
-  const amt = validateGuestInput(name, gender, amount);
+  const { sheetId, name, gender, amount, currency } = body;
+  const validation = validateGuestInput(name, gender, amount, currency);
   const sheet = getGuestSheet(sheetId);
   const id = Utilities.getUuid();
   const date = new Date().toLocaleDateString();
-  sheet.appendRow([String(name).trim(), gender, amt, date, id]);
+
+  // Ensure Currency column exists
+  const header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const currencyIdx = header.indexOf("Currency");
+
+  if (currencyIdx === -1) {
+    // Add Currency column after Amount
+    const amountIdx = header.indexOf("Amount");
+    const insertPos = amountIdx + 1;
+    sheet.insertColumnAfter(insertPos);
+    sheet.getRange(1, insertPos + 1).setValue("Currency");
+  }
+
+  // Append row with Currency
+  sheet.appendRow([
+    String(name).trim(),
+    gender,
+    validation.amt,
+    validation.currency,
+    date,
+    id,
+  ]);
+
   invalidateGuestCache(sheetId);
   return { added: true, id };
 }
 
 function findGuestRow(sheet, id) {
   const rows = sheet.getDataRange().getValues();
+  const header = rows[0];
+  const idIdx = header.indexOf("Id");
+
+  if (idIdx === -1) {
+    // If no Id column, use last column
+    for (let i = 1; i < rows.length; i++) {
+      const lastCol = rows[i].length - 1;
+      if (String(rows[i][lastCol]) === String(id)) return i + 1;
+    }
+    return -1;
+  }
+
   for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][4]) === String(id)) return i + 1; // 1-indexed sheet row
+    if (String(rows[i][idIdx]) === String(id)) return i + 1;
   }
   return -1;
 }
 
 function editGuest(body) {
-  const { sheetId, id, name, gender, amount } = body;
-  const amt = validateGuestInput(name, gender, amount);
+  const { sheetId, id, name, gender, amount, currency } = body;
+  const validation = validateGuestInput(name, gender, amount, currency);
   const sheet = getGuestSheet(sheetId);
   const rowIndex = findGuestRow(sheet, id);
   if (rowIndex === -1) throw new Error("Guest not found.");
-  sheet
-    .getRange(rowIndex, 1, 1, 3)
-    .setValues([[String(name).trim(), gender, amt]]);
+
+  // Get header to find column positions
+  const header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const nameIdx = header.indexOf("Name");
+  const genderIdx = header.indexOf("Gender");
+  const amountIdx = header.indexOf("Amount");
+  const currencyIdx = header.indexOf("Currency");
+  const dateIdx = header.indexOf("Date");
+  const idIdx = header.indexOf("Id");
+
+  // Ensure Currency column exists
+  if (currencyIdx === -1) {
+    const insertPos = amountIdx + 1;
+    sheet.insertColumnAfter(insertPos);
+    sheet.getRange(1, insertPos + 1).setValue("Currency");
+  }
+
+  // Update the row
+  sheet.getRange(rowIndex, nameIdx + 1).setValue(String(name).trim());
+  sheet.getRange(rowIndex, genderIdx + 1).setValue(gender);
+  sheet.getRange(rowIndex, amountIdx + 1).setValue(validation.amt);
+  sheet.getRange(rowIndex, currencyIdx + 1).setValue(validation.currency);
+
   invalidateGuestCache(sheetId);
   return { updated: true };
 }
