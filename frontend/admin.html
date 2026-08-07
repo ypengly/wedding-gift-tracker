@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin · Wedding Guest &amp; Gift Manager</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand-mark">
+      <span class="brand-icon" id="brandIconWrap"></span>
+      <span class="brand-text">
+        <span>Admin Panel</span>
+        <small>Wedding Guest &amp; Gift Manager</small>
+      </span>
+    </div>
+    <div class="flex gap">
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode"></button>
+      <button class="icon-btn" id="logoutBtn" aria-label="Log out"></button>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="card">
+      <h2 id="formHeading">Create Client Account</h2>
+      <p class="help-text mt-0">
+        Each client gets their own Google Sheet as their guest database. Create the sheet
+        first (see README), share it, then paste its Sheet ID here.
+      </p>
+
+      <form id="createForm">
+        <div class="flex wrap gap" style="align-items:flex-start;">
+          <div style="flex:1; min-width:200px;">
+            <label for="newUsername">Username</label>
+            <input type="text" id="newUsername" required />
+          </div>
+          <div style="flex:1; min-width:200px;">
+            <label for="newPassword">Password</label>
+            <input type="text" id="newPassword" placeholder="" />
+            <small class="help-text mt-0" id="passwordHint" style="display:none;">Leave blank to keep the current password.</small>
+          </div>
+        </div>
+        <div class="flex wrap gap" style="align-items:flex-start;">
+          <div style="flex:1; min-width:200px;">
+            <label for="eventName">Event Name</label>
+            <input type="text" id="eventName" placeholder="e.g. Dara &amp; Sokha's Wedding" required />
+          </div>
+          <div style="flex:1; min-width:200px;">
+            <label for="sheetId">Google Sheet ID</label>
+            <input type="text" id="sheetId" placeholder="1AbC...xyz" required />
+          </div>
+        </div>
+        <div class="error-text" id="createError"></div>
+        <div class="flex gap" style="margin-top:10px;">
+          <button class="btn" type="submit" id="createBtn">Create Account</button>
+          <button class="btn ghost" type="button" id="cancelEditBtn" style="display:none;">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="thread-divider">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+    </div>
+
+    <div class="card">
+      <div class="flex between wrap gap">
+        <h2>All Client Accounts</h2>
+        <div class="flex gap">
+          <input type="text" id="searchBox" placeholder="Search by username or event..." style="max-width:240px;" />
+          <button class="btn ghost small" id="refreshBtn">Refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Username</th><th>Event Name</th><th>Sheet ID</th><th>Status</th><th>Created</th><th class="no-print">Actions</th></tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="6" class="muted center">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    Auth.requireRole("admin");
+
+    document.getElementById("brandIconWrap").innerHTML = Icons.rings(20);
+    document.getElementById("logoutBtn").innerHTML = Icons.logout();
+    document.getElementById("logoutBtn").addEventListener("click", Auth.logout);
+
+    function currentTheme() { return localStorage.getItem("wgms_theme") || "light"; }
+    function paintThemeIcon() {
+      document.getElementById("themeToggle").innerHTML = Icons[currentTheme() === "dark" ? "sun" : "moon"]();
+    }
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) { document.documentElement.removeAttribute("data-theme"); localStorage.setItem("wgms_theme","light"); }
+      else { document.documentElement.setAttribute("data-theme","dark"); localStorage.setItem("wgms_theme","dark"); }
+      paintThemeIcon();
+    });
+    (function applyTheme(){
+      if (currentTheme() === "dark") document.documentElement.setAttribute("data-theme","dark");
+      paintThemeIcon();
+    })();
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str ?? "";
+      return div.innerHTML;
+    }
+
+    const form = document.getElementById("createForm");
+    const formHeading = document.getElementById("formHeading");
+    const usernameInput = document.getElementById("newUsername");
+    const passwordInput = document.getElementById("newPassword");
+    const passwordHint = document.getElementById("passwordHint");
+    const eventNameInput = document.getElementById("eventName");
+    const sheetIdInput = document.getElementById("sheetId");
+    const createError = document.getElementById("createError");
+    const createBtn = document.getElementById("createBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const searchBox = document.getElementById("searchBox");
+    const usersBody = document.getElementById("usersBody");
+
+    let allUsers = [];
+    let editingUsername = null; // null = create mode, otherwise original username being edited
+
+    function enterEditMode(user) {
+      editingUsername = user.username;
+      formHeading.textContent = "Edit Client Account";
+      usernameInput.value = user.username;
+      passwordInput.value = "";
+      passwordInput.placeholder = "Leave blank to keep current password";
+      passwordInput.required = false;
+      passwordHint.style.display = "block";
+      eventNameInput.value = user.eventName;
+      sheetIdInput.value = user.sheetId;
+      createBtn.textContent = "Update Account";
+      cancelEditBtn.style.display = "inline-flex";
+      createError.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      usernameInput.focus();
+    }
+
+    function resetForm() {
+      editingUsername = null;
+      form.reset();
+      formHeading.textContent = "Create Client Account";
+      passwordInput.placeholder = "";
+      passwordInput.required = true;
+      passwordHint.style.display = "none";
+      createBtn.textContent = "Create Account";
+      cancelEditBtn.style.display = "none";
+      createError.textContent = "";
+    }
+
+    cancelEditBtn.addEventListener("click", resetForm);
+
+    function matchesSearch(users) {
+      const q = searchBox.value.trim().toLowerCase();
+      if (!q) return users;
+      return users.filter(
+        (u) =>
+          u.username.toLowerCase().includes(q) ||
+          (u.eventName || "").toLowerCase().includes(q)
+      );
+    }
+
+    function renderUsers(users) {
+      if (!users.length) {
+        usersBody.innerHTML = allUsers.length
+          ? `<tr><td colspan="6" class="muted center">No accounts match your search.</td></tr>`
+          : `<tr><td colspan="6" class="muted center">No client accounts yet.</td></tr>`;
+        return;
+      }
+      usersBody.innerHTML = users
+        .map((u) => {
+          const isActive = u.status !== "Disabled";
+          return `<tr>
+              <td data-label="Username">${escapeHtml(u.username)}</td>
+              <td data-label="Event Name">${escapeHtml(u.eventName)}</td>
+              <td data-label="Sheet ID"><code>${escapeHtml(u.sheetId)}</code></td>
+              <td data-label="Status"><span class="badge ${isActive ? "active" : "disabled"}">${isActive ? "Active" : "Disabled"}</span></td>
+              <td data-label="Created">${escapeHtml(u.createdDate || "")}</td>
+              <td class="no-print row-actions-cell">
+                <div class="row-actions">
+                  <button class="icon-btn" data-edit="${escapeHtml(u.username)}" title="Edit" aria-label="Edit ${escapeHtml(u.username)}">${Icons.edit(16)}</button>
+                  <button class="icon-btn" data-toggle="${escapeHtml(u.username)}" data-next-status="${isActive ? "Disabled" : "Active"}" title="${isActive ? "Disable account" : "Enable account"}" aria-label="${isActive ? "Disable" : "Enable"} ${escapeHtml(u.username)}">${isActive ? Icons.lock(16) : Icons.unlock(16)}</button>
+                </div>
+              </td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    async function loadUsers() {
+      usersBody.innerHTML = `<tr><td colspan="6" class="muted center">Loading...</td></tr>`;
+      try {
+        allUsers = await Api.getUsers();
+        renderUsers(matchesSearch(allUsers));
+      } catch (err) {
+        usersBody.innerHTML = `<tr><td colspan="6" class="error-text center">${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    searchBox.addEventListener("input", () => renderUsers(matchesSearch(allUsers)));
+    document.getElementById("refreshBtn").addEventListener("click", loadUsers);
+
+    usersBody.addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-edit]");
+      const toggleBtn = e.target.closest("[data-toggle]");
+
+      if (editBtn) {
+        const username = editBtn.getAttribute("data-edit");
+        const user = allUsers.find((u) => u.username === username);
+        if (user) enterEditMode(user);
+        return;
+      }
+
+      if (toggleBtn) {
+        const username = toggleBtn.getAttribute("data-toggle");
+        const nextStatus = toggleBtn.getAttribute("data-next-status");
+        const user = allUsers.find((u) => u.username === username);
+        if (!user) return;
+
+        if (nextStatus === "Disabled") {
+          const ok = confirm(
+            `Disable "${username}"? They won't be able to log in until you re-enable the account.`
+          );
+          if (!ok) return;
+        }
+
+        toggleBtn.disabled = true;
+        try {
+          await Api.setUserStatus(username, nextStatus);
+          user.status = nextStatus;
+          renderUsers(matchesSearch(allUsers));
+        } catch (err) {
+          alert(err.message);
+          toggleBtn.disabled = false;
+        }
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      createError.textContent = "";
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      const eventName = eventNameInput.value.trim();
+      const sheetId = sheetIdInput.value.trim();
+
+      if (!username || !eventName || !sheetId || (!editingUsername && !password)) {
+        createError.textContent = "All fields are required.";
+        return;
+      }
+
+      createBtn.disabled = true;
+      createBtn.textContent = editingUsername ? "Updating..." : "Creating...";
+      try {
+        if (editingUsername) {
+          await Api.editUser({ originalUsername: editingUsername, username, password, eventName, sheetId });
+        } else {
+          await Api.createUser({ username, password, eventName, sheetId });
+        }
+        resetForm();
+        loadUsers();
+      } catch (err) {
+        createError.textContent = err.message;
+      } finally {
+        createBtn.disabled = false;
+        createBtn.textContent = editingUsername ? "Update Account" : "Create Account";
+      }
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>
