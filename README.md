@@ -1,175 +1,938 @@
-# 💍 Wedding Guest & Gift Management System (SaaS)
+<div align="center">
 
-A mini SaaS tool for a wedding-service provider (admin) to create accounts for
-clients (wedding owners). Each client manages their own guest list and tracks
-monetary gifts, with **their own Google Sheet as the database**.
+# 💍 Wedding Guest & Gift Management System
 
-- **Frontend:** static HTML / CSS / vanilla JS (no build step — deploy straight
-  to Vercel or Netlify)
-- **Backend:** Google Apps Script (acts as both the API and the database layer)
-- **Charts:** Chart.js (CDN)
+### A lightweight multi-tenant SaaS for wedding guest lists, gift tracking & event reporting.
 
+**Built for wedding-service providers who need a simple way to manage multiple weddings — with each client's data isolated in their own Google Sheet.**
+
+<br>
+
+[![Live Demo](https://img.shields.io/badge/🌐%20Live%20Demo-Visit%20App-111827?style=for-the-badge)](#)
+[![License](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](#license)
+[![Frontend](https://img.shields.io/badge/Frontend-Vanilla%20JS-F7DF1E?style=for-the-badge\&logo=javascript\&logoColor=111827)](#)
+[![Backend](https://img.shields.io/badge/Backend-Google%20Apps%20Script-4285F4?style=for-the-badge\&logo=google)](#)
+[![Database](https://img.shields.io/badge/Database-Google%20Sheets-34A853?style=for-the-badge\&logo=googlesheets\&logoColor=white)](#)
+
+<br>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:111827,50:374151,100:6B7280&height=120&section=footer" width="100%" />
+
+</div>
+
+---
+
+## ✨ Overview
+
+**Wedding Guest & Gift Management System (WGMS)** is a mini SaaS platform designed for wedding-service providers.
+
+Instead of maintaining one large database, every wedding gets its **own Google Spreadsheet**, while a central **Master Sheet** manages client accounts.
+
+```text
+                    ┌──────────────────────┐
+                    │     Admin Portal     │
+                    │  Manage Client Apps  │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌──────────────────────┐
+                    │   Master Google      │
+                    │       Sheet          │
+                    │      Users tab       │
+                    └──────────┬───────────┘
+                               │
+                ┌──────────────┼──────────────┐
+                ▼              ▼              ▼
+          ┌──────────┐   ┌──────────┐   ┌──────────┐
+          │ Wedding A│   │ Wedding B│   │ Wedding C│
+          │  Sheet   │   │  Sheet   │   │  Sheet   │
+          └──────────┘   └──────────┘   └──────────┘
 ```
+
+Each client can only access their own wedding data.
+
+### 🎯 The goal
+
+Keep the system:
+
+* **Simple** — no database server required
+* **Cheap** — Google Sheets + Apps Script
+* **Portable** — static frontend
+* **Multi-tenant** — each wedding has isolated data
+* **Easy to operate** — suitable for small wedding-service businesses
+
+---
+
+# 🚀 Features
+
+<table>
+<tr>
+<td width="50%">
+
+### 👨‍💼 Admin Portal
+
+Create and manage wedding client accounts.
+
+* Create client accounts
+* Assign wedding event
+* Connect Google Sheet
+* View all registered clients
+* Centralized account management
+
+</td>
+<td width="50%">
+
+### 💍 Client Dashboard
+
+Each wedding gets its own private workspace.
+
+* Guest statistics
+* Gender breakdown
+* Total gift amount
+* Guest count
+* Live Google Sheet data
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+### 👥 Guest Management
+
+Manage the complete wedding guest list.
+
+* Add guests
+* Edit guests
+* Delete guests
+* Search by name
+* Input validation
+* Automatic Google Sheet storage
+
+</td>
+<td>
+
+### 📊 Reports & Analytics
+
+Turn raw guest data into useful information.
+
+* Full guest report
+* Total guests
+* Male / female breakdown
+* Total monetary gifts
+* Interactive Chart.js visualization
+* Print-friendly report
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+### 🖨️ Print & PDF
+
+Create a printable wedding report.
+
+* Browser print dialog
+* Export to PDF
+* Print-friendly layout
+* Clean report formatting
+
+</td>
+<td>
+
+### 📱 Mobile Friendly
+
+Designed to work on phones as well as desktops.
+
+* Responsive layout
+* Mobile navigation
+* Bottom tab bar
+* Touch-friendly controls
+* Dark mode
+
+</td>
+</tr>
+</table>
+
+---
+
+# 🖼️ Screenshots
+
+> Replace the placeholders below with screenshots from your deployed application.
+
+### 🔐 Login
+
+```text
+┌────────────────────────────────────────────────────────────┐
+│                                                            │
+│                         💍 WGMS                            │
+│                                                            │
+│              Wedding Guest Management System               │
+│                                                            │
+│              ┌──────────────────────────────┐              │
+│              │ Username                     │              │
+│              └──────────────────────────────┘              │
+│                                                            │
+│              ┌──────────────────────────────┐              │
+│              │ Password                     │              │
+│              └──────────────────────────────┘              │
+│                                                            │
+│                    [       LOGIN       ]                   │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+```
+
+📸 **Screenshot:** `docs/screenshots/login.png`
+
+---
+
+### 📊 Client Dashboard
+
+📸 **Screenshot:** `docs/screenshots/dashboard.png`
+
+*Show your total guests, gender distribution, and total gift amount here.*
+
+---
+
+### 👥 Guest Management
+
+📸 **Screenshot:** `docs/screenshots/guests.png`
+
+*Show the guest table, search, edit, and delete actions here.*
+
+---
+
+### 📄 Reports
+
+📸 **Screenshot:** `docs/screenshots/report.png`
+
+*Show the printable report and QR code here.*
+
+---
+
+# 🎬 Demo
+
+> Add your demo URL or GIF here.
+
+<div align="center">
+
+### ▶️ Live Demo
+
+**[Open Wedding Guest Management System →](#)**
+
+<br>
+
+`Replace this section with a GIF or short screen recording.`
+
+</div>
+
+---
+
+# 🧩 Tech Stack
+
+| Layer             | Technology                        |
+| ----------------- | --------------------------------- |
+| 🎨 Frontend       | HTML5, CSS3, Vanilla JavaScript   |
+| ⚙️ Backend        | Google Apps Script                |
+| 🗄️ Database      | Google Sheets                     |
+| 📊 Charts         | Chart.js                          |
+| 🔗 API            | Google Apps Script Web App        |
+| 📱 UI             | Responsive CSS                    |
+| 🚀 Hosting        | Vercel / Netlify                  |
+| 🔐 Authentication | Custom lightweight authentication |
+
+### Why this stack?
+
+The project intentionally avoids frameworks and traditional databases.
+
+That means you can deploy the frontend as static files and use Google's infrastructure for the backend and storage.
+
+**No Node.js server.
+No SQL database.
+No hosting backend.
+No build pipeline.**
+
+---
+
+# 🏗️ Architecture
+
+```text
+┌──────────────────────────────────────────────┐
+│                 CLIENT DEVICE                │
+│                                              │
+│       HTML + CSS + Vanilla JavaScript        │
+└──────────────────────┬───────────────────────┘
+                       │
+                       │ HTTPS
+                       ▼
+┌──────────────────────────────────────────────┐
+│          GOOGLE APPS SCRIPT WEB APP          │
+│                                              │
+│  ┌────────────┐  ┌────────────┐              │
+│  │ Auth       │  │ API        │              │
+│  │ Validation │  │ Operations │              │
+│  └────────────┘  └────────────┘              │
+└───────────────┬──────────────────┬───────────┘
+                │                  │
+                ▼                  ▼
+       ┌────────────────┐  ┌──────────────────┐
+       │ Master Sheet   │  │ Client Sheet    │
+       │                │  │                  │
+       │ Users          │  │ Guests           │
+       │ Accounts       │  │ Guest Data       │
+       └────────────────┘  └──────────────────┘
+```
+
+---
+
+# 📁 Project Structure
+
+```text
 wedding-saas/
+│
 ├── backend/
-│   └── Code.gs              ← paste into a Google Apps Script project
+│   └── Code.gs
+│
 ├── frontend/
-│   ├── index.html            ← login (admin / client)
-│   ├── admin.html            ← admin dashboard
-│   ├── dashboard.html        ← client dashboard (stats + pie chart)
-│   ├── add-guest.html        ← add / edit / delete / search guests
-│   ├── report.html           ← full report, print-to-PDF, QR code
-│   ├── css/style.css
+│   ├── index.html
+│   ├── admin.html
+│   ├── dashboard.html
+│   ├── add-guest.html
+│   ├── report.html
+│   │
+│   ├── css/
+│   │   └── style.css
+│   │
 │   └── js/
-│       ├── config.js         ← ⚠️ the only file you must edit
+│       ├── config.js
 │       ├── api.js
 │       ├── auth.js
 │       ├── nav.js
 │       ├── dashboard.js
 │       ├── addGuest.js
 │       └── report.js
+│
 └── README.md
 ```
 
 ---
 
-## 1. Set up the master "Users" spreadsheet
+# ⚡ Quick Start
 
-This one spreadsheet stores the admin's list of client accounts (not guest
-data — each client has their own separate sheet for that).
+## 1. Create the Master Google Sheet
 
-1. Create a new Google Sheet, name it e.g. `WGMS Master`.
-2. Rename the first tab to exactly **Users**.
-3. Add this header row: `Username | Password | EventName | SheetId | CreatedDate`
-4. Copy the spreadsheet's ID from its URL:
-   `https://docs.google.com/spreadsheets/d/`**`THIS_PART_IS_THE_ID`**`/edit`
+Create a Google Spreadsheet, for example:
 
-## 2. Deploy the backend (Google Apps Script)
+```text
+WGMS Master
+```
 
-1. Go to [script.google.com](https://script.google.com) → **New project**.
-2. Delete the default code and paste in the contents of `backend/Code.gs`.
-3. Open **Project Settings** (gear icon) → **Script Properties** → add:
+Rename the first tab:
 
-   | Property | Value |
-   |---|---|
-   | `MASTER_SHEET_ID` | the Sheet ID from step 1 |
-   | `API_KEY` | any long random string, e.g. `wgms_9x7...` (this protects your API) |
-   | `ADMIN_USERNAME` | your chosen admin login username |
-   | `ADMIN_PASSWORD` | your chosen admin login password |
+```text
+Users
+```
 
-4. Click **Deploy → New deployment**.
-   - Type: **Web app**
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-5. Click **Deploy**, authorize the requested permissions, and copy the
-   **Web app URL** it gives you — you'll need it next.
+Add the following headers:
 
-## 3. Connect the frontend to the backend
+| Username | Password | EventName | SheetId | CreatedDate |
+| -------- | -------- | --------- | ------- | ----------- |
 
-Open `frontend/js/config.js` and fill in the two values:
+Copy the Spreadsheet ID from its URL:
+
+```text
+https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit
+```
+
+---
+
+## 2. Configure Google Apps Script
+
+Go to:
+
+**Google Apps Script → New Project**
+
+Paste:
+
+```text
+backend/Code.gs
+```
+
+into the project.
+
+Then open:
+
+**Project Settings → Script Properties**
+
+Add:
+
+| Property          | Value                |
+| ----------------- | -------------------- |
+| `MASTER_SHEET_ID` | Your Master Sheet ID |
+| `API_KEY`         | A long random secret |
+| `ADMIN_USERNAME`  | Your admin username  |
+| `ADMIN_PASSWORD`  | Your admin password  |
+
+Example:
+
+```text
+MASTER_SHEET_ID = 1AbCdEfGh...
+API_KEY = wgms_9x7_random_secret...
+ADMIN_USERNAME = admin
+ADMIN_PASSWORD = your_password
+```
+
+---
+
+## 3. Deploy the Backend
+
+In Google Apps Script:
+
+```text
+Deploy
+   ↓
+New deployment
+   ↓
+Web app
+```
+
+Configure:
+
+```text
+Execute as: Me
+Who has access: Anyone
+```
+
+Deploy and copy the generated Web App URL.
+
+It should look similar to:
+
+```text
+https://script.google.com/macros/s/XXXXXXXXXXXX/exec
+```
+
+> ⚠️ Make sure you use `/exec`, not `/dev`.
+
+---
+
+# 🔌 4. Configure the Frontend
+
+Open:
+
+```text
+frontend/js/config.js
+```
+
+Set:
 
 ```js
 window.APP_CONFIG = {
-  API_URL: "https://script.google.com/macros/s/XXXXXXXX/exec",
-  API_KEY: "the same string you set as API_KEY in Script Properties",
+  API_URL: "https://script.google.com/macros/s/XXXXXXXXXXXX/exec",
+  API_KEY: "your_api_key",
 };
 ```
 
-That's the only file you need to edit.
+### That's it.
 
-## 4. Create a client (guest) sheet — one per wedding
+`config.js` is intentionally the **only frontend configuration file** you need to edit.
 
-For each client:
+---
 
-1. Create a new Google Sheet for that couple (e.g. `Dara & Sokha Wedding`).
-   You do **not** need to add any tabs or headers — the backend automatically
-   creates a `Guests` tab with the right columns the first time a guest is added.
-2. Copy that sheet's ID from its URL.
-3. Log into the app as **admin**, fill in the "Create Client Account" form with
-   a username, password, the event name, and this Sheet ID.
+# 💍 5. Create a Wedding Client
 
-The client can now log in with that username/password and will see their own
-guest list, dashboard, and reports — completely separate from other clients.
+For every wedding, create a separate Google Sheet.
 
-## 5. Deploy the frontend
+Example:
 
-Because it's static HTML/CSS/JS, you can deploy the `frontend/` folder as-is:
-
-**Vercel**
+```text
+Dara & Sokha Wedding
 ```
+
+You don't need to manually create any tabs.
+
+The backend automatically creates:
+
+```text
+Guests
+```
+
+when the first guest is added.
+
+Copy the Sheet ID and log into the application as an admin.
+
+Create the client account:
+
+```text
+Username: dara_sokha
+Password: ********
+Event: Dara & Sokha Wedding
+Sheet ID: 1AbCdEf...
+```
+
+The client can now log in and manage their wedding.
+
+---
+
+# 🚀 6. Deploy the Frontend
+
+The frontend is completely static.
+
+## Vercel
+
+```bash
 cd frontend
 npx vercel --prod
 ```
 
-**Netlify**
-```
+## Netlify
+
+```bash
 cd frontend
 npx netlify deploy --prod --dir=.
 ```
 
-Or just drag-and-drop the `frontend` folder into the Netlify dashboard, or
-connect the repo in Vercel and set the project root to `frontend/`.
+Or simply drag the `frontend/` folder into Netlify.
+
+### Recommended
+
+```text
+Frontend → Vercel / Netlify
+Backend  → Google Apps Script
+Database → Google Sheets
+```
 
 ---
 
-## How the data flows
+# 🔄 Data Flow
 
+### Authentication
+
+```text
+User
+  │
+  ▼
+Login Form
+  │
+  ▼
+Google Apps Script
+  │
+  ▼
+Master Sheet / Users
+  │
+  ▼
+Validate credentials
+  │
+  ▼
+Client session
 ```
-Browser (frontend)
-   │  fetch() with API_KEY
-   ▼
-Google Apps Script Web App  (backend/Code.gs)
-   │
-   ├─ Users tab in the master sheet   → admin/client accounts
-   └─ "Guests" tab in each client's own sheet → that client's guest list
+
+### Guest Management
+
+```text
+Client
+  │
+  ▼
+Add / Edit / Delete Guest
+  │
+  ▼
+Apps Script API
+  │
+  ▼
+Client's Sheet ID
+  │
+  ▼
+Guests tab
 ```
 
-- Reads (`getGuests`) use `GET` requests.
-- Writes (login, create user, add/edit/delete guest) use `POST` requests with
-  `Content-Type: text/plain`, which avoids CORS preflight issues with Apps
-  Script (a well-known quirk — Apps Script doesn't handle `OPTIONS` requests).
-- Every request includes `apiKey`, which the backend checks against the
-  `API_KEY` script property before doing anything else.
+Each client is scoped to their own `SheetId`.
 
-## Security notes (read before going live)
+```text
+Client A ───────► Wedding A Sheet
+Client B ───────► Wedding B Sheet
+Client C ───────► Wedding C Sheet
+```
 
-- This is a lightweight mini-SaaS suited for small-scale, trusted use (a
-  handful of clients). Passwords are stored in plain text in the master
-  sheet — fine for an internal tool run by one admin, **not** appropriate if
-  you're handling sensitive data at scale.
-- For a production-grade version, swap the Users sheet + plain-text passwords
-  for **Firebase Authentication** (hashed passwords, real sessions) and
-  Firestore for user records, while keeping Apps Script + Google Sheets as
-  the guest database if you like that workflow.
-- Treat your `API_KEY` like a password — anyone with it can call your API
-  (though they'd still need valid client credentials to read guest data, and
-  valid admin credentials to create accounts).
-- Consider restricting the Apps Script deployment's access or rotating the
-  `API_KEY` periodically for extra safety.
+Clients never need to interact directly with another client's sheet.
 
-## Features included
+---
 
-- Admin login, client account creation, and a table of all client accounts
-- Client login scoped to their own Google Sheet
-- Add guest with validation (name required, amount must be > 0)
-- Guest list table with **search by name**, **edit**, and **delete**
-- Dashboard with live totals (guests, male, female, total money) and a
-  gender pie chart (Chart.js)
-- Report page with the full guest list, chart, **print/export to PDF**
-  (via the browser's print dialog), and a **QR code** for quick access
-  to the dashboard from another device
-- Dark mode toggle (persisted per browser)
-- Mobile-friendly layout with a bottom tab bar on small screens
+# 🔐 API Design
 
-## Troubleshooting
+The application uses two request types.
 
-- **"Invalid or missing API key"** — check that `API_KEY` in `config.js`
-  exactly matches the `API_KEY` script property.
-- **Blank response / JSON parse error** — make sure the Apps Script deployment
-  is set to "Execute as: Me" and "Who has access: Anyone", and that you
-  copied the `/exec` URL (not `/dev`).
-- **"The master sheet needs a tab named 'Users'"** — check the tab name is
-  spelled exactly `Users` (case-sensitive) in your master spreadsheet.
-- **Guests not appearing** — confirm the client's Sheet ID in the admin form
-  matches the sheet you created for them, and that the sheet is accessible
-  by the Google account you used to deploy the Apps Script.
+### GET
+
+Used for read operations such as:
+
+```text
+getGuests
+```
+
+### POST
+
+Used for write operations such as:
+
+```text
+login
+createUser
+addGuest
+updateGuest
+deleteGuest
+```
+
+POST requests use:
+
+```http
+Content-Type: text/plain
+```
+
+This avoids the CORS preflight issue commonly encountered when calling Google Apps Script Web Apps from browser JavaScript.
+
+Every request also contains the configured API key.
+
+---
+
+# 📊 Dashboard
+
+The client dashboard provides a quick overview of their wedding.
+
+### Key metrics
+
+```text
+┌──────────────┐ ┌──────────────┐
+│ 👥 Guests    │ │ 💰 Gifts     │
+│     248      │ │  $12,450     │
+└──────────────┘ └──────────────┘
+
+┌──────────────┐ ┌──────────────┐
+│ 👨 Male      │ │ 👩 Female    │
+│     126      │ │     122      │
+└──────────────┘ └──────────────┘
+```
+
+The gender distribution is visualized using **Chart.js**.
+
+---
+
+# 📱 Responsive Experience
+
+WGMS is designed for real-world event use where staff may manage guests from their phones.
+
+### Desktop
+
+```text
+┌─────────────────────────────────────────────────────┐
+│ Logo        Dashboard   Guests   Reports     Logout │
+├─────────────────────────────────────────────────────┤
+│                                                     │
+│                    Dashboard                        │
+│                                                     │
+│       Guests       Gifts       Male       Female    │
+│                                                     │
+│                   📊 Chart                          │
+│                                                     │
+└─────────────────────────────────────────────────────┘
+```
+
+### Mobile
+
+```text
+┌──────────────────────┐
+│       💍 WGMS        │
+│                      │
+│  👥 248 Guests       │
+│  💰 $12,450          │
+│                      │
+│       📊 Chart       │
+│                      │
+├──────────────────────┤
+│ 🏠     👥    📄    ⚙️ │
+└──────────────────────┘
+```
+
+---
+
+# 🌓 Dark Mode
+
+A built-in dark mode can be toggled from the interface.
+
+The preference is persisted locally in the browser, so users don't need to switch it every time they return.
+
+---
+
+# 📄 Reports
+
+The report page provides:
+
+* Complete guest list
+* Guest statistics
+* Gift totals
+* Gender chart
+* QR code
+* Print-friendly layout
+
+### PDF Export
+
+No external PDF server is required.
+
+Simply use:
+
+```text
+Print → Save as PDF
+```
+
+from the browser.
+
+---
+
+# 📱 QR Code
+
+The report page includes a QR code that can be used to quickly open the dashboard from another device.
+
+This is useful during weddings when staff need to move between phones or tablets.
+
+---
+
+# 🔒 Security
+
+> **Important:** WGMS is designed as a lightweight system for small-scale, trusted environments.
+
+The current implementation stores passwords in the Master Sheet.
+
+This is convenient for an internal wedding-service workflow, but it is **not recommended for a production SaaS handling sensitive information at scale**.
+
+### Current security model
+
+```text
+API Key
+   +
+Admin / Client Credentials
+   +
+Client → SheetId Isolation
+```
+
+### Important considerations
+
+* Never expose your API key publicly if possible.
+* Use a strong random API key.
+* Use strong admin credentials.
+* Restrict access to your Google Sheets.
+* Rotate credentials periodically.
+* Do not use this architecture for high-security applications.
+
+---
+
+# 🛡️ Production Upgrade Path
+
+If WGMS grows beyond a small trusted deployment, consider replacing authentication with:
+
+```text
+Firebase Authentication
+        │
+        ▼
+   Secure Sessions
+        │
+        ▼
+     Firestore
+        │
+        ▼
+   User Management
+```
+
+Google Sheets can still remain the guest-data workflow if that is important to the business.
+
+A future architecture could look like:
+
+```text
+             ┌───────────────┐
+             │   Frontend    │
+             │ Vercel/Netlify│
+             └───────┬───────┘
+                     │
+                     ▼
+          ┌─────────────────────┐
+          │ Firebase Auth       │
+          │ Secure Sessions     │
+          └──────────┬──────────┘
+                     │
+                     ▼
+          ┌─────────────────────┐
+          │ Application Backend │
+          └──────────┬──────────┘
+                     │
+          ┌──────────┴──────────┐
+          ▼                     ▼
+     Firestore             Google Sheets
+   User metadata            Guest workflow
+```
+
+---
+
+# 🐛 Troubleshooting
+
+### ❌ Invalid or missing API key
+
+Verify that:
+
+```text
+config.js
+```
+
+contains exactly the same API key configured in Apps Script Script Properties.
+
+---
+
+### ❌ Blank response / JSON parse error
+
+Check:
+
+```text
+Execute as: Me
+Who has access: Anyone
+```
+
+Also make sure you're using:
+
+```text
+/exec
+```
+
+instead of:
+
+```text
+/dev
+```
+
+---
+
+### ❌ Master sheet error
+
+If you see:
+
+```text
+The master sheet needs a tab named 'Users'
+```
+
+make sure the first tab is named exactly:
+
+```text
+Users
+```
+
+Capitalization matters.
+
+---
+
+### ❌ Guests aren't appearing
+
+Verify:
+
+1. The client's `SheetId` is correct.
+2. The Sheet ID belongs to the intended wedding spreadsheet.
+3. The Google account running the Apps Script has access to the spreadsheet.
+4. The `Guests` tab was created successfully.
+
+---
+
+# 🗺️ Roadmap
+
+* [x] Admin authentication
+* [x] Client accounts
+* [x] Multi-wedding data isolation
+* [x] Guest CRUD
+* [x] Guest search
+* [x] Gift tracking
+* [x] Dashboard statistics
+* [x] Gender chart
+* [x] Printable reports
+* [x] QR code
+* [x] Dark mode
+* [x] Mobile navigation
+
+### Planned
+
+* [ ] Secure password hashing
+* [ ] Firebase Authentication
+* [ ] Guest import/export
+* [ ] Excel/CSV export
+* [ ] Multiple event types
+* [ ] Staff accounts
+* [ ] Role-based permissions
+* [ ] Audit logs
+* [ ] Wedding invitation management
+* [ ] Real-time updates
+* [ ] Custom branding per wedding
+* [ ] Subscription/billing system
+
+---
+
+# 🤝 Contributing
+
+Contributions are welcome.
+
+```bash
+# Fork the repository
+
+git clone https://github.com/YOUR_USERNAME/wedding-saas.git
+
+cd wedding-saas
+
+# Make your changes
+
+git checkout -b feature/my-feature
+
+git add .
+
+git commit -m "feat: add my feature"
+
+git push origin feature/my-feature
+```
+
+Then open a Pull Request.
+
+### Contribution ideas
+
+* Improve the UI/UX
+* Add new dashboard metrics
+* Improve mobile responsiveness
+* Add export formats
+* Improve authentication
+* Add automated tests
+* Improve documentation
+
+---
+
+# 📜 License
+
+This project is released under the **MIT License**.
+
+You are free to:
+
+* Use it
+* Modify it
+* Distribute it
+* Build commercial projects with it
+
+See `LICENSE` for the full license text.
+
+---
+
+# 💙 Built With
+
+<div align="center">
+
+**HTML · CSS · JavaScript · Google Apps Script · Google Sheets · Chart.js**
+
+<br>
+
+Made with 💻 and curiosity.
+
+<br>
+
+### 💍 Wedding Guest & Gift Management System
+
+**Simple enough for a small wedding business.
+Powerful enough to grow with it.**
+
+</div>
